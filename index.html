@@ -58,9 +58,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .tool[aria-pressed="true"]{color:var(--ink)}
 
 .stage{display:grid;place-content:center;justify-items:center;gap:clamp(14px,3svh,30px);min-height:0;padding:8px 0}
-.plan{font-family:var(--hand);font-size:clamp(20px,5.4vw,25px);color:var(--graphite);line-height:1;padding:8px 10px;border-radius:6px;transform:rotate(-1.5deg)}
-.plan b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-.plan:hover{background:rgba(43,38,34,.05)}
+.plan{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px 6px 12px;border-radius:8px;border:1.5px dashed rgba(43,38,34,.35);background:rgba(255,253,248,.55);font-family:var(--hand);font-size:clamp(20px,5.2vw,24px);color:var(--graphite);line-height:1;transform:rotate(-1deg);transition:background .2s,border-color .2s,transform .15s}
+.plan b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
+.plan svg{width:20px;height:20px;flex:none;color:var(--ink)}
+.plan .edit{font-family:var(--serif);font-size:14px;font-weight:600;color:var(--ink);padding-left:10px;border-left:1px solid rgba(43,38,34,.2)}
+.plan:hover{background:#fffdf8;border-color:var(--ink)}
+.plan:active{transform:rotate(-1deg) translateY(1px)}
 .wheel-wrap{position:relative;width:var(--size);height:var(--size);--size:min(94vw,calc(100svh - 290px),600px);touch-action:none;user-select:none;-webkit-user-select:none}
 #wheel{width:100%;height:100%;display:block;cursor:grab}
 #wheel.dragging{cursor:grabbing}
@@ -85,12 +88,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .count b{display:block;font-family:var(--serif);font-size:17px;font-weight:500;color:var(--ink);border-bottom:1px solid var(--pencil)}
 
 /* ---------- sheets (dialogs) ---------- */
-dialog{border:0;padding:0;background:transparent;color:inherit;max-width:none;max-height:none;width:100%;height:100%;margin:0;inset:0}
+dialog{border:0;padding:0;background:transparent;color:inherit;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;margin:0;inset:0;overflow:hidden}
 dialog::backdrop{background:rgba(34,27,20,.38);backdrop-filter:blur(2px);opacity:0;transition:opacity .35s}
 dialog[open]::backdrop{opacity:1}
 dialog.closing::backdrop{opacity:0}
 .sheet{
-  position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(100%,560px);max-height:94svh;overflow:auto;
+  position:absolute;left:50%;bottom:0;translate:-50% 0;width:min(100%,560px);max-height:calc(100dvh - 10px);overflow:auto;overscroll-behavior:contain;outline:none;
   background:var(--card);border-radius:14px 14px 0 0;box-shadow:0 -10px 40px -12px rgba(30,20,10,.35);
   padding:22px 22px calc(22px + var(--safe-b));
   animation:rise .5s var(--ease-out) both;
@@ -98,7 +101,7 @@ dialog.closing::backdrop{opacity:0}
 dialog.closing .sheet{animation:sink .28s ease-in both}
 @keyframes rise{from{transform:translateY(105%)}to{transform:none}}
 @keyframes sink{to{transform:translateY(105%)}}
-#ask .sheet{z-index:2}
+#ask .sheet,#colours .sheet{z-index:2}
 @media (min-width:760px){
   .sheet{bottom:auto;top:50%;translate:-50% -50%;border-radius:12px;max-height:90svh}
   @keyframes rise{from{transform:translateY(40px) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
@@ -129,9 +132,15 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 .deck-tab.new{border-style:dashed;color:var(--graphite)}
 .deck-tools{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px}
 .list{list-style:none;margin:14px 0 0;padding:0;counter-reset:t}
-.list li{display:grid;grid-template-columns:34px 1fr 44px;align-items:center;border-top:1px solid rgba(43,38,34,.1);counter-increment:t}
+.list li{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;border-top:1px solid rgba(43,38,34,.1)}
+.paint{width:44px;height:44px;display:grid;place-items:center;border-radius:6px}
+.paint i{width:26px;height:26px;border-radius:5px 7px 6px 4px;background:var(--p);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transform:rotate(-4deg)}
+.paint.set i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 2px var(--card),0 0 0 3.5px var(--ink)}
+.palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.palette button{display:grid;gap:6px;justify-items:start;padding:8px;border-radius:8px;border:1px solid rgba(43,38,34,.14);text-align:left;font-family:var(--hand);font-size:19px;line-height:1}
+.palette button i{width:100%;height:38px;border-radius:5px;background:var(--p)}
+.palette button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .list li:last-child{border-bottom:1px solid rgba(43,38,34,.1)}
-.list li::before{content:counter(t,decimal-leading-zero);font-family:var(--hand);font-size:19px;color:#9a9186}
 .list input{border:0;background:transparent;font:inherit;font-size:17px;color:var(--ink);padding:13px 4px;min-width:0;border-radius:4px}
 .list input:focus{background:#fffdf8;outline:1px solid rgba(43,38,34,.2)}
 .list .del{width:44px;height:44px;display:grid;place-items:center;color:#9a9186;border-radius:50%}
@@ -159,20 +168,20 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 
 /* ---------- the paint chip card ---------- */
 .chip{padding:0;overflow:hidden}
-.swatch{position:relative;height:150px}
+.swatch{position:relative;height:clamp(84px,14dvh,150px)}
 .swatch canvas{position:absolute;inset:0;width:100%;height:100%}
 .swatch .pig{position:absolute;left:22px;bottom:12px;font-family:var(--hand);font-size:24px;color:var(--chip-ink,#fff);opacity:.92}
 .swatch .no{position:absolute;right:22px;bottom:14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--chip-ink,#fff);opacity:.8;font-variant-numeric:tabular-nums}
 .chip .x{position:absolute;top:14px;right:14px;margin:0;color:var(--chip-ink,#fff);background:rgba(0,0,0,.08)}
-.chip-body{padding:20px 22px calc(22px + var(--safe-b))}
+.chip-body{padding:clamp(14px,2.4dvh,20px) 22px calc(18px + var(--safe-b))}
 .topic{margin:0;font-weight:500;font-size:clamp(28px,7.6vw,40px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144}
-.phases{list-style:none;display:flex;gap:22px;margin:16px 0 0;padding:0;font-size:16px;color:var(--graphite)}
+.phases{list-style:none;display:flex;gap:22px;margin:clamp(8px,1.6dvh,16px) 0 0;padding:0;font-size:16px;color:var(--graphite)}
 .phases li{position:relative;padding-bottom:3px;transition:color .3s}
 .phases li span{font-variant-numeric:tabular-nums;margin-left:6px;color:#9a9186}
 .phases li.now{color:var(--ink)}
 .phases li.now::after{content:"";position:absolute;left:-2px;right:-2px;bottom:-2px;height:3px;background:var(--accent);border-radius:2px;transform:rotate(-1deg);opacity:.85}
 .phases li.done{text-decoration:line-through;text-decoration-color:var(--graphite);text-decoration-thickness:1.5px}
-.ring{position:relative;width:min(64vw,260px);aspect-ratio:1;margin:18px auto 6px}
+.ring{position:relative;width:min(60vw,30dvh,260px);aspect-ratio:1;margin:clamp(8px,2dvh,18px) auto 6px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .ring .track{fill:none;stroke:var(--pencil);stroke-width:1.2;stroke-dasharray:2 4}
 .ring .paint{fill:none;stroke:var(--accent);stroke-width:13;stroke-linecap:round;filter:url(#rough);transition:stroke .5s}
@@ -224,7 +233,7 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
   </header>
 
   <section class="stage">
-    <button class="plan" id="plan" aria-label="Change timers">research <b id="planR"></b>, then speak <b id="planS"></b></button>
+    <button class="plan" id="plan" aria-label="Change timers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5"/></svg><span>research <b id="planR"></b>, then speak <b id="planS"></b></span><span class="edit">Change</span></button>
     <div class="wheel-wrap" id="wrap">
       <canvas id="wheel" role="img" aria-label="Topic wheel. Drag or flick to spin."></canvas>
       <svg class="pointer" id="pointer" viewBox="0 0 60 92" aria-hidden="true">
@@ -255,7 +264,7 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 
 <!-- result card -->
 <dialog id="card" aria-labelledby="cardTopic">
-  <div class="sheet chip">
+  <div class="sheet chip" tabindex="-1" autofocus>
     <div class="swatch"><canvas id="swatch"></canvas><span class="pig" id="pig"></span><span class="no" id="chipNo"></span></div>
     <button class="x" data-close aria-label="Back to the wheel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
     <div class="chip-body">
@@ -287,7 +296,7 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 
 <!-- topics -->
 <dialog id="topics" aria-labelledby="topicsTitle">
-  <div class="sheet">
+  <div class="sheet" tabindex="-1" autofocus>
     <div class="sheet-head"><h2 id="topicsTitle">Topics</h2><button class="x" data-close aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
     <div class="decks" id="decks" role="tablist" aria-label="Decks"></div>
     <form class="field" id="addForm" autocomplete="off">
@@ -306,7 +315,7 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 
 <!-- timers -->
 <dialog id="timers" aria-labelledby="timersTitle">
-  <div class="sheet">
+  <div class="sheet" tabindex="-1" autofocus>
     <div class="sheet-head"><h2 id="timersTitle">Timers</h2><button class="x" data-close aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
     <div class="row"><div><h3>Research</h3><p>Time to think and look things up. Set it to 0:00 to skip.</p></div>
       <div class="stepper"><button data-step="research" data-d="-15" aria-label="Less research time"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10"/></svg></button><output id="tResearch"></output><button data-step="research" data-d="15" aria-label="More research time"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M8 3v10"/></svg></button></div></div>
@@ -325,6 +334,15 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
     <input class="input" id="askInput" maxlength="40" style="width:100%;margin-bottom:16px" aria-labelledby="askTitle">
     <div class="actions"><button class="btn btn-ink" id="askOk" value="ok"></button><button class="btn btn-text" id="askNo" type="button">Cancel</button></div>
   </form>
+</dialog>
+
+<dialog id="colours" aria-labelledby="colTitle">
+  <div class="sheet" tabindex="-1" autofocus>
+    <div class="sheet-head"><h2 id="colTitle">Colour</h2><button class="x" id="colClose" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+    <p class="note" id="colFor" style="margin:-6px 0 14px"></p>
+    <div class="palette" id="palette"></div>
+    <div class="actions"><button class="btn btn-line" id="colAuto">Automatic</button></div>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -397,21 +415,23 @@ const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
 /* every change is a small edit; replaying edits (not whole lists) is what makes merging safe */
 function apply(decksIn, ops) {
-  const ds = decksIn.map(d => ({ n: d.n, t: d.t.slice() }));
+  const ds = decksIn.map(d => ({ n: d.n, t: d.t.slice(), c: Object.assign({}, d.c) }));
+  const k = x => x.toLowerCase();
   const find = n => ds.find(d => same(d.n, n));
   for (const o of ops) {
     const d = find(o.d);
     if (o.op === "deck") { if (!d) ds.push({ n: o.d, t: [] }); continue; }
     if (!d) continue;
     if (o.op === "add" && !d.t.some(x => same(x, o.x))) d.t.push(o.x);
-    if (o.op === "del") d.t = d.t.filter(x => !same(x, o.x));
-    if (o.op === "edit") { const i = d.t.findIndex(x => same(x, o.x)); if (d.t.some(x => same(x, o.to))) d.t = d.t.filter(x => !same(x, o.x)); else if (i >= 0) d.t[i] = o.to; else d.t.push(o.to); }
+    if (o.op === "del") { d.t = d.t.filter(x => !same(x, o.x)); delete d.c[k(o.x)]; }
+    if (o.op === "color") { if (o.c == null) delete d.c[k(o.x)]; else d.c[k(o.x)] = o.c; }
+    if (o.op === "edit") { const i = d.t.findIndex(x => same(x, o.x)); if (d.t.some(x => same(x, o.to))) d.t = d.t.filter(x => !same(x, o.x)); else if (i >= 0) d.t[i] = o.to; else d.t.push(o.to); if (k(o.x) in d.c) { d.c[k(o.to)] = d.c[k(o.x)]; delete d.c[k(o.x)]; } }
     if (o.op === "rename" && !find(o.to)) d.n = o.to;
     if (o.op === "drop") ds.splice(ds.indexOf(d), 1);
   }
   return ds;
 }
-function decks() { return apply(state.base, state.pending).map(d => ({ name: d.n, topics: d.t.map(text => ({ id: text, text })) })); }
+function decks() { return apply(state.base, state.pending).map(d => ({ name: d.n, topics: d.t.map(text => ({ id: text, text, c: d.c[text.toLowerCase()] })) })); }
 function current() { const all = decks(); return all.find(d => d.name === state.active) || all[0] || { name: "", topics: [] }; }
 function edit(op) {
   if (op.op === "rename" && same(op.d, state.active)) state.active = op.to;
@@ -424,7 +444,7 @@ const removeTopic = x => edit({ op: "del", d: current().name, x });
 let syncState = "idle", pushT = 0, pushing = false;
 function setSync(s) { syncState = s; const el = $("syncNote"); if (el) el.textContent = { idle: "Saved, and on all her devices.", saving: "Saving…", offline: "Offline. Changes are kept here and sync when you're back online.", error: "Couldn't reach the list. Changes are kept here and will try again." }[s] || ""; }
 const toDoc = ds => ({ fields: { data: { stringValue: JSON.stringify(ds) } } });
-function fromDoc(j) { try { const v = JSON.parse(j.fields.data.stringValue); return Array.isArray(v) ? v.filter(d => d && typeof d.n === "string" && Array.isArray(d.t)).map(d => ({ n: d.n.slice(0, 40), t: d.t.filter(x => typeof x === "string").map(x => x.slice(0, 140)) })) : null; } catch (e) { return null; } }
+function fromDoc(j) { try { const v = JSON.parse(j.fields.data.stringValue); return Array.isArray(v) ? v.filter(d => d && typeof d.n === "string" && Array.isArray(d.t)).map(d => ({ n: d.n.slice(0, 40), t: d.t.filter(x => typeof x === "string").map(x => x.slice(0, 140)), c: Object.fromEntries(Object.entries(d.c && typeof d.c === "object" ? d.c : {}).filter(([, v]) => Number.isInteger(v) && v >= 0 && v < PIGMENTS.length)) })) : null; } catch (e) { return null; } }
 async function pull() {
   if (pushing) return;
   try {
@@ -483,9 +503,12 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add
 const SFX = { tick: "SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYyLjMuMTAwAAAAAAAAAAAAAAD/+1DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAA0AAAtsACQkJCQkJCQ2NjY2NjY2NklJSUlJSUlJW1tbW1tbW21tbW1tbW1tf39/f39/f3+SkpKSkpKSpKSkpKSkpKS2tra2tra2tsnJycnJycnb29vb29vb2+3t7e3t7e3t/////////wAAAABMYXZjNjIuMTEAAAAAAAAAAAAAAAAkBhYAAAAAAAALbLY2XGkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//tQxAAACDARTRRhAAG8lC5/MJAAAAfYkAGT0wAAAABAwEAQKQQcs/E78EDnJyjmFwfD5c/znTrf/BA5/L/KAg78uf/lHcuD4PvEYf/JygIBguCAY+IBImh5aImYmYiNtLZc3FIkJKweyYgQEQjh+RoD2BBE2kSjF+azQ4uwdWXJG1iNISIVIY5OZVRJ5ZLIokUUWNkkqmrsdzNlKGLyzc6W5W5n7TXxI444WcfBkfJsZLPqSgmZc/OiQkxVB5zOlw5q8qlCZAMW10tjbQEPK//7UsQFAIukeV+9kYABcRBrcZYM4CPIi6H7MmSCvs0xh2UvFai1qGLTjAA4YzHh4MWZvSwmYsPCxD5A68BhCpQGTJND7I08OOIFITHPAhcGMILNgZzmDzTTNV7F2X/4vKf5er/s/Ur1AAFz7bpaZF5spCuJ3QSoVHAYtEdkEyrFhHaWwvPYMaEhZ6qo1EqJqilSGZndySKxHFrBDBg6TiKbKBkUHBsLnamkksWi2bUiwJXHLPyv0KZdJP2Mb+Zd/9rP/FE1AAiO2mbbRJORVHLX//tSxAYAC6iPU60wZwF6j2s9hg1cFGYueVIRAlsDYUEYuhlDJULVGW9WipBFZrK4UvntqoW9Tqvw37mefLoYkqPKxUXYcYHCqqCbmPrBUZ79a0lrUlizGs/sa9m3nuik+l39n/36wACZleYbWVJADS2qZFAbsn42zMkSHQf5HgGTGLvd1xUW3Iz21XShQwUZKZtBzZ8jWN5lWxQwISAoJq1sjFAM6fepxxYCB0Kl1jyDonEaG2ovs8RkTOldLzwuiz937dJAAnFaqI20liarIrP/+1LEBgALbMNT7SRowWQSaf2XjKg8FJw06THaAiGwx/NBIHSU0SgfMbQttPgQp2zEoqwlpWQszYdXKf5984ZGq505SpTJj4IqkkXNSIEeWL6wyocSXu92ARFxZ94vdF69v369YAAqU3LxrrbGli2OMGzMxJXqBJoVm6mKEYP8+oqId4kgMzYDCC0KolGcs9Upbsxw2PRCMyo0M8sl2xhUuHQ8xQUDAAGhpe9olsGxkrGVKX1t6L+ydu7Kv/O1AAAhaqmPrWwANvi1UCT08y9csf/7UsQJgAq4f0ntJGlhXpRoPaYNJMd8vGqBkZZ0cRal1l7Yiko1FU6zAgxsGPGQNITkzWYh8rRlMuWmbVPi8C6yLmzzBVMt1IuuXF3LdO36LOxla2/1b6xACUWiYe2yMgCmTJdYzFgolvKxNIJNWfGg6GKjSSx0Bu6fLmG8DGuGujr5SlaUI4h+xL9oytxU4eCSktOKFCaAMAwmSwKaFmGwLIiph8svsirhu62uWr3qQByt+0skbSEqTJSkNPA2HFF4paoBZoRwdDh9XJ5gJFAw//tSxBCACjyRN60waEFAB+Y1l4yZqdC5LPjKVVY2xmZX1Uo3Dy2ZYoXes0SckLiJRgqsMlRkOuY9rDaWN6EaId0nqM1vHgARW1+WySIjaj1Cb9wsKkGcI+Aum1DTIReXRBeVW+8fIE1VzYs6AibRMEZlxmBugRKoL1KDO2VjbPN7/G56dWY/F3e6/mKH/59v/9f///93AAARClsbSAFVJYRAJjUCgDMIBIQjvU3MO7SV7N/Rar7NuQZsEKAU45NIp02Cg6uMF3MCwhpabypYrRn/+1LEHYIJwG8nrYRsgTWPo5mwjXBiYjJrSKjzv7vv//+e+v7f//uqDfoAUysiihoHAaSDDIG1YmD5fQt0gFBl/ufMyZd4mEUysO39SSCRIbADVjDx2KBW2i7fos2v2/V2pr09iFbXfdyXvZZUrK0nXRS+YZLKAABEbjkbKSWDliHS4DjAwsLR9tVeTbpVZvsRmY95ZR5iGU5SRW6Lu7leS+6j/6Vf/2dFAABNToosRbuMDMJAXKKBMPVQXsMhZZCbKR+FHZnjmv0pHvxvurq0/P/7UsQtgAZsGyGjZYBA/YNipYykSN213ehS/l5cxuYNF13vsZTddusPfFI3rgAgBQuiX3NJ5RRBy2+SNNqXCGFCADtUh7U6kt1oVkY9WQ32Ve7BDqFN9P6k2G1KyVXRU7c9Cnjm+5iPsuq6WWZhrVjGiymHVUtNZRFnRgfCrHImzKF7Uc+y2zZsfQ4PZL1/bHc+z3Nrr//IZh5hT/d63fTbTe/Q1FUjfYFpB0CzIi+iUkwADBrpznML71Q0+1b0T6DJDGEXJHB4hZ2tRJKblLHb//tSxFICCMwbDK1hgkDHAyJll6RIDdwqF7mse59oqx+aeEYwnqYtGx7SzyI+tRWij2V6mFYsV4uZGFAkYWRhVRiLLzrACokdCo0EYgWeh8MDnBFQCLkUyjQQCbhzmxjxdaz418frRPsX6Ww1o10UabuSQCp3bXtK5JDb1QAFagUZCjW1hi7FaLdCQkMz2q5sT5jo+XMQDVIZeyHQpIxQste3WMCK9L7XpXFDV/FE4pXck8tzFEnO/G67Bv4b6BqLJScBpDgNwXOcKOXTmPAhI+L/+1LEc4OJfBkIAOTAgRWDIMS8JAilAGCQ3Mgp2HvYCB4XwljY04F0M0uoKHSZ1f/ff/3qmq3/dH6B4yQq37tZZarWREaQ1ODyIZBkiniYZUxMlSehZwMJyrGDCmMtYahlbYy+BTtizwiFj0qRDUs+oc9awlVWAa3SMNZW5X/neHf+RT9T/b2f+WBYERqK6xdI6Hg+DogRsPdIJCoqxYo00PFRY0gKigs1QsKsd8W6xRv62ahYV/i3FRQW/s1CwqzU3FmYqKC2LCvZxYV/+sUqTP/7UsSIg4hcTwZB4GCA+QsgiRQMYEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//tSxKWDiPBu+gSIcgEXBBcIxKRQqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+1LEoYPAAAGkAAAAIAAANIAAAASqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==", bell: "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" };
 let actx, buffers = {};
 async function unlockAudio() {
-  if (actx) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (actx) { if (actx.state !== "running") actx.resume(); return; }
   try {
     actx = new (window.AudioContext || window.webkitAudioContext)();
+    actx.resume();                                                   // must happen inside the tap on iOS
+    const s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0);
     for (const [k, b64] of Object.entries(SFX)) {
       const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
       buffers[k] = await actx.decodeAudioData(bin.buffer);
@@ -495,7 +518,7 @@ async function unlockAudio() {
 let lastTick = 0;
 function play(name, { vol = 1, rate = 1 } = {}) {
   if (!state.sound || !actx || !buffers[name]) return;
-  if (actx.state === "suspended") actx.resume();
+  if (actx.state !== "running") actx.resume();
   const src = actx.createBufferSource(), g = actx.createGain();
   src.buffer = buffers[name]; src.playbackRate.value = rate; g.gain.value = vol;
   src.connect(g).connect(actx.destination); src.start();
@@ -510,6 +533,9 @@ $("soundBtn").addEventListener("click", async () => {
   state.sound = !state.sound; save(); syncSoundBtn();
   if (state.sound) { await unlockAudio(); play("tick", { vol: .7 }); }
 });
+
+addEventListener("pointerdown", () => { if (state.sound) unlockAudio(); }, { capture: true });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && actx && actx.state !== "running") actx.resume(); });
 
 /* ===== the painted disc (rendered once per topic change, then only rotated) ===== */
 const canvas = $("wheel"), ctx = canvas.getContext("2d");
@@ -580,6 +606,8 @@ function labelWedge(g, c, r0, r1, a0, a1, text, col) {
   g.restore();
 }
 
+// her choice if she picked one, otherwise alternate light/dark round the wheel
+const pigmentOf = (t, i, n) => t.c != null ? t.c : (n > 1 && i === n - 1 && i % PIGMENTS.length === 0) ? 5 : i % PIGMENTS.length;
 function renderDisc() {
   const topics = current().topics;
   const px = Math.round(size * dpr);
@@ -604,7 +632,7 @@ function renderDisc() {
   if (n >= 1) {
     const s = TAU / n;
     topics.forEach((t, i) => {
-      const [name, h] = PIGMENTS[(n > 1 && i === n - 1 && i % PIGMENTS.length === 0) ? 5 : i % PIGMENTS.length];
+      const [name, h] = PIGMENTS[pigmentOf(t, i, n)];
       const col = hex(h), a0 = -Math.PI / 2 + i * s, a1 = a0 + s;
       paintWedge(dctx, c, rInner, rOuter, a0, a1, col, rng(hash(t.text) ^ (i * 7919)));
       segs.push({ topic: t, name, hex: h, col, i });
@@ -675,12 +703,12 @@ function spinWith(w) {
 $("spinBtn").addEventListener("click", () => { unlockAudio(); spinWith((15 + Math.random() * 9) * (Math.random() < .12 ? -1 : 1)); });
 
 /* drag and flick */
-let dragging = false, grabA = 0, grabTheta = 0, hist = [];
+let dragging = false, grabA = 0, grabTheta = 0, grabT = 0, hist = [];
 const ang = e => { const r = canvas.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
 canvas.addEventListener("pointerdown", e => {
   if (segs.length < 2) return;
   unlockAudio(); canvas.setPointerCapture(e.pointerId); dragging = true; spinning = false; canvas.classList.add("dragging");
-  grabA = ang(e); grabTheta = theta; hist = [{ t: performance.now(), th: theta }]; lastIdx = segAt(theta); kick();
+  grabA = ang(e); grabTheta = theta; grabT = performance.now(); hist = [{ t: performance.now(), th: theta }]; lastIdx = segAt(theta); kick();
 });
 canvas.addEventListener("pointermove", e => {
   if (!dragging) return;
@@ -692,7 +720,10 @@ const release = e => {
   if (!dragging) return; dragging = false; canvas.classList.remove("dragging");
   const a = hist[0], b = hist[hist.length - 1]; let w = 0;
   if (b && a && b.t - a.t > 8) { let d = b.th - a.th; w = d / ((b.t - a.t) / 1000); }
-  if (Math.abs(w) > 3.2) spinWith(clamp(w, -34, 34)); else kick();
+  const moved = Math.abs(theta - grabTheta), quick = b && hist.length && performance.now() - grabT < 300;
+  if (Math.abs(w) > 3.2) spinWith(clamp(w, -34, 34));
+  else if (moved < .04 && quick) $("spinBtn").click();          // a tap spins it
+  else kick();
 };
 canvas.addEventListener("pointerup", release); canvas.addEventListener("pointercancel", release);
 canvas.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("spinBtn").click(); } });
@@ -858,7 +889,7 @@ function reallyClose(id, after) {
   setTimeout(() => { d.close(); d.classList.remove("closing"); after && after(); }, reduce.matches ? 0 : 260);
 }
 addEventListener("popstate", () => { const id = openStack[openStack.length - 1]; if (id) { const a = pendingAfter; pendingAfter = null; reallyClose(id, a); } });
-document.querySelectorAll("dialog:not(#ask)").forEach(d => {
+document.querySelectorAll("dialog:not(#ask):not(#colours)").forEach(d => {
   d.addEventListener("cancel", e => { e.preventDefault(); closeSheet(d.id); });
   d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) closeSheet(d.id); });
 });
@@ -875,6 +906,26 @@ function ask({ title, msg = "", value = null, ok = "OK" }) {
     d.oncancel = e => { e.preventDefault(); done(null); };
     d.showModal(); if (value !== null) { inp.focus(); inp.select(); }
   });
+}
+
+/* ===== colour picker: optional, automatic unless she chooses ===== */
+function pickColour(deckName, t, autoName) {
+  const d = $("colours"), pal = $("palette");
+  $("colFor").textContent = t.text;
+  $("colAuto").textContent = t.c == null ? `Automatic (${autoName})` : "Back to automatic";
+  pal.innerHTML = "";
+  PIGMENTS.forEach(([name, h], ci) => {
+    const b = document.createElement("button"); b.style.setProperty("--p", h);
+    b.setAttribute("aria-pressed", t.c === ci); b.innerHTML = "<i></i>"; b.append(name);
+    b.addEventListener("click", () => { close(); edit({ op: "color", d: deckName, x: t.text, c: ci }); });
+    pal.appendChild(b);
+  });
+  const close = () => { d.close(); $("colAuto").onclick = $("colClose").onclick = d.oncancel = d.onclick = null; };
+  $("colAuto").onclick = () => { close(); if (t.c != null) edit({ op: "color", d: deckName, x: t.text, c: null }); };
+  $("colClose").onclick = close;
+  d.oncancel = e => { e.preventDefault(); close(); };
+  d.onclick = e => { if (e.target === d) close(); };
+  d.showModal();
 }
 
 /* ===== topics + decks ===== */
@@ -898,15 +949,20 @@ function syncTopics() {
 
   const list = $("list"); list.innerHTML = "";
   if (!d.topics.length) { const p = document.createElement("p"); p.className = "note list-empty"; p.textContent = "Nothing on this deck yet."; list.appendChild(p); }
-  d.topics.forEach(t => {
+  d.topics.forEach((t, i) => {
     const li = document.createElement("li");
+    const chip = document.createElement("button"); chip.className = "paint" + (t.c != null ? " set" : "");
+    const pg = PIGMENTS[pigmentOf(t, i, d.topics.length)];
+    chip.innerHTML = "<i></i>"; chip.style.setProperty("--p", pg[1]);
+    chip.setAttribute("aria-label", `Colour: ${pg[0]}${t.c != null ? "" : " (automatic)"}. Change colour for ${t.text}`);
+    chip.addEventListener("click", () => pickColour(d.name, t, pg[0]));
     const inp = document.createElement("input"); inp.value = t.text; inp.maxLength = 140; inp.setAttribute("aria-label", "Topic");
     inp.addEventListener("change", () => { const v = inp.value.trim().slice(0, 140); if (!v) { remove(t.id, li); return; } edit({ op: "edit", d: d.name, x: t.text, to: v }); });
     inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
     const del = document.createElement("button"); del.className = "del"; del.setAttribute("aria-label", "Remove " + t.text);
     del.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>';
     del.addEventListener("click", () => remove(t.id, li));
-    li.append(inp, del); list.appendChild(li);
+    li.append(chip, inp, del); list.appendChild(li);
   });
   $("deleteDeck").hidden = all.length < 2;
   setSync(syncState);
