@@ -88,7 +88,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .count b{display:block;font-family:var(--serif);font-size:17px;font-weight:500;color:var(--ink);border-bottom:1px solid var(--pencil)}
 
 /* ---------- sheets (dialogs) ---------- */
-dialog{border:0;padding:0;background:transparent;color:inherit;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;margin:0;inset:0;overflow:hidden}
+dialog{border:0;padding:0;background:transparent;color:inherit;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;margin:0;inset:0;overflow:clip}
 dialog::backdrop{background:rgba(34,27,20,.38);backdrop-filter:blur(2px);opacity:0;transition:opacity .35s}
 dialog[open]::backdrop{opacity:1}
 dialog.closing::backdrop{opacity:0}
@@ -264,7 +264,7 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 
 <!-- result card -->
 <dialog id="card" aria-labelledby="cardTopic">
-  <div class="sheet chip" tabindex="-1" autofocus>
+  <div class="sheet chip" tabindex="-1">
     <div class="swatch"><canvas id="swatch"></canvas><span class="pig" id="pig"></span><span class="no" id="chipNo"></span></div>
     <button class="x" data-close aria-label="Back to the wheel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
     <div class="chip-body">
@@ -296,7 +296,7 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 
 <!-- topics -->
 <dialog id="topics" aria-labelledby="topicsTitle">
-  <div class="sheet" tabindex="-1" autofocus>
+  <div class="sheet" tabindex="-1">
     <div class="sheet-head"><h2 id="topicsTitle">Topics</h2><button class="x" data-close aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
     <div class="decks" id="decks" role="tablist" aria-label="Decks"></div>
     <form class="field" id="addForm" autocomplete="off">
@@ -315,7 +315,7 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 
 <!-- timers -->
 <dialog id="timers" aria-labelledby="timersTitle">
-  <div class="sheet" tabindex="-1" autofocus>
+  <div class="sheet" tabindex="-1">
     <div class="sheet-head"><h2 id="timersTitle">Timers</h2><button class="x" data-close aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
     <div class="row"><div><h3>Research</h3><p>Time to think and look things up. Set it to 0:00 to skip.</p></div>
       <div class="stepper"><button data-step="research" data-d="-15" aria-label="Less research time"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10"/></svg></button><output id="tResearch"></output><button data-step="research" data-d="15" aria-label="More research time"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10M8 3v10"/></svg></button></div></div>
@@ -337,7 +337,7 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 </dialog>
 
 <dialog id="colours" aria-labelledby="colTitle">
-  <div class="sheet" tabindex="-1" autofocus>
+  <div class="sheet" tabindex="-1">
     <div class="sheet-head"><h2 id="colTitle">Colour</h2><button class="x" id="colClose" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
     <p class="note" id="colFor" style="margin:-6px 0 14px"></p>
     <div class="palette" id="palette"></div>
@@ -348,6 +348,8 @@ dialog.closing .sheet{animation:sink .28s ease-in both}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+window.addEventListener("error", e => { const t = document.getElementById("toast"); if (t) { t.textContent = "Error: " + (e.message || e.error) + (e.lineno ? " (line " + e.lineno + ")" : ""); t.classList.add("show"); } });
+window.addEventListener("unhandledrejection", e => { const t = document.getElementById("toast"); if (t) { t.textContent = "Error: " + (e.reason && e.reason.message || e.reason); t.classList.add("show"); } });
 (() => {
 "use strict";
 
@@ -408,10 +410,20 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.base)) return Object.assign(DEFAULTS(), s); } catch (e) {}
   return DEFAULTS();
 }
+const str = v => typeof v === "string";
+function cleanDecks(v) {
+  return (Array.isArray(v) ? v : []).filter(d => d && str(d.n) && Array.isArray(d.t)).map(d => ({ n: d.n.slice(0, 40), t: d.t.filter(str).map(x => x.slice(0, 140)), c: Object.fromEntries(Object.entries(d.c && typeof d.c === "object" ? d.c : {}).filter(([, v]) => Number.isInteger(v) && v >= 0 && v < 12)) }));
+}
+const OPS = { deck: ["d"], add: ["d", "x"], del: ["d", "x"], edit: ["d", "x", "to"], rename: ["d", "to"], drop: ["d"], color: ["d", "x"] };
+const okOp = o => o && OPS[o.op] && OPS[o.op].every(f => str(o[f]) && o[f]) && (o.op !== "color" || o.c === null || (Number.isInteger(o.c) && o.c >= 0 && o.c < 12));
 let state = load();
+state.base = cleanDecks(state.base); if (!state.base.length) state.base = parseTopics(SEED);
+state.pending = (Array.isArray(state.pending) ? state.pending : []).filter(okOp);
+if (!str(state.active)) state.active = "";
+["research", "speak"].forEach(k => { if (!Number.isFinite(state[k])) state[k] = k === "research" ? 60 : 120; });
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 
 /* every change is a small edit; replaying edits (not whole lists) is what makes merging safe */
 function apply(decksIn, ops) {
@@ -434,6 +446,7 @@ function apply(decksIn, ops) {
 function decks() { return apply(state.base, state.pending).map(d => ({ name: d.n, topics: d.t.map(text => ({ id: text, text, c: d.c[text.toLowerCase()] })) })); }
 function current() { const all = decks(); return all.find(d => d.name === state.active) || all[0] || { name: "", topics: [] }; }
 function edit(op) {
+  if (!okOp(op)) return;
   if (op.op === "rename" && same(op.d, state.active)) state.active = op.to;
   state.pending.push(op); save(); syncTopics(); renderDisc(); schedulePush();
 }
@@ -444,7 +457,7 @@ const removeTopic = x => edit({ op: "del", d: current().name, x });
 let syncState = "idle", pushT = 0, pushing = false;
 function setSync(s) { syncState = s; const el = $("syncNote"); if (el) el.textContent = { idle: "Saved, and on all her devices.", saving: "Saving…", offline: "Offline. Changes are kept here and sync when you're back online.", error: "Couldn't reach the list. Changes are kept here and will try again." }[s] || ""; }
 const toDoc = ds => ({ fields: { data: { stringValue: JSON.stringify(ds) } } });
-function fromDoc(j) { try { const v = JSON.parse(j.fields.data.stringValue); return Array.isArray(v) ? v.filter(d => d && typeof d.n === "string" && Array.isArray(d.t)).map(d => ({ n: d.n.slice(0, 40), t: d.t.filter(x => typeof x === "string").map(x => x.slice(0, 140)), c: Object.fromEntries(Object.entries(d.c && typeof d.c === "object" ? d.c : {}).filter(([, v]) => Number.isInteger(v) && v >= 0 && v < PIGMENTS.length)) })) : null; } catch (e) { return null; } }
+function fromDoc(j) { try { const v = JSON.parse(j.fields.data.stringValue); return Array.isArray(v) ? cleanDecks(v) : null; } catch (e) { return null; } }
 async function pull() {
   if (pushing) return;
   try {
@@ -871,9 +884,14 @@ function maybeRemove() {
 
 /* ===== sheets: native dialogs, back button closes them ===== */
 let openStack = [];
+function showSheet(d) {
+  d.showModal(); d.scrollTop = 0;
+  const sh = d.querySelector(".sheet"); sh.scrollTop = 0; sh.focus({ preventScroll: true });
+  requestAnimationFrame(() => { d.scrollTop = 0; });
+}
 function openSheet(id) {
   const d = $(id); if (d.open) return;
-  d.classList.remove("closing"); d.showModal(); openStack.push(id);
+  d.classList.remove("closing"); showSheet(d); openStack.push(id);
   history.pushState({ sheet: id }, "");
 }
 function closeSheet(id, after) {
@@ -904,7 +922,7 @@ function ask({ title, msg = "", value = null, ok = "OK" }) {
     $("askForm").onsubmit = e => { e.preventDefault(); done(value === null ? true : inp.value.trim()); };
     $("askNo").onclick = () => done(null);
     d.oncancel = e => { e.preventDefault(); done(null); };
-    d.showModal(); if (value !== null) { inp.focus(); inp.select(); }
+    showSheet(d); if (value !== null) { inp.focus({ preventScroll: true }); inp.select(); }
   });
 }
 
@@ -925,7 +943,7 @@ function pickColour(deckName, t, autoName) {
   $("colClose").onclick = close;
   d.oncancel = e => { e.preventDefault(); close(); };
   d.onclick = e => { if (e.target === d) close(); };
-  d.showModal();
+  showSheet(d);
 }
 
 /* ===== topics + decks ===== */
@@ -1010,7 +1028,7 @@ $("timersBtn").addEventListener("click", () => { syncTimers(); openSheet("timers
 $("plan").addEventListener("click", () => { syncTimers(); openSheet("timers"); });
 
 /* ===== start ===== */
-syncSoundBtn(); syncTopics(); syncTimers();
+for (const f of [syncSoundBtn, syncTopics, syncTimers]) { try { f(); } catch (e) { console.error(e); setTimeout(() => { throw e; }); } }
 new ResizeObserver(() => resize()).observe($("wrap"));
 document.fonts.load('600 20px Caveat').then(() => document.fonts.ready).then(() => {
   renderDisc();
