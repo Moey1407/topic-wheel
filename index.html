@@ -432,7 +432,7 @@ function apply(decksIn, ops) {
   const find = n => ds.find(d => same(d.n, n));
   for (const o of ops) {
     const d = find(o.d);
-    if (o.op === "deck") { if (!d) ds.push({ n: o.d, t: [] }); continue; }
+    if (o.op === "deck") { if (!d) ds.push({ n: o.d, t: [], c: {} }); continue; }
     if (!d) continue;
     if (o.op === "add" && !d.t.some(x => same(x, o.x))) d.t.push(o.x);
     if (o.op === "del") { d.t = d.t.filter(x => !same(x, o.x)); delete d.c[k(o.x)]; }
@@ -443,7 +443,7 @@ function apply(decksIn, ops) {
   }
   return ds;
 }
-function decks() { return apply(state.base, state.pending).map(d => ({ name: d.n, topics: d.t.map(text => ({ id: text, text, c: d.c[text.toLowerCase()] })) })); }
+function decks() { return apply(state.base, state.pending).map(d => ({ name: d.n, topics: d.t.map(text => ({ id: text, text, c: (d.c || {})[text.toLowerCase()] })) })); }
 function current() { const all = decks(); return all.find(d => d.name === state.active) || all[0] || { name: "", topics: [] }; }
 function edit(op) {
   if (!okOp(op)) return;
